@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Attendance</title>
+<meta name="theme-color" content="#0f2f35">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--spruce:#0f2f35;--spruce2:#17434b;--mint:#7be0c3;--amber:#f2a33a;--bg:#f3f6f6;--panel:#fff;--ink:#10252a;--mute:#5b7076;--line:#dde6e7;--accent:#0b7f8b;--accent-ink:#fff;--soft:#e8f1f2;--danger:#c23b45;
+--c-present:#2e9e6b;--c-late:#d9a02a;--c-half:#e07b39;--c-absent:#d64550;--c-leave:#4a79d9;--c-holiday:#8b6fd0;--c-off:#9aa8ad}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1a1d;--panel:#112428;--ink:#e3eeee;--mute:#92a9ad;--line:#21393e;--accent:#3cc3cf;--accent-ink:#052125;--soft:#17333a;--danger:#ff8a90}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-feature-settings:"tnum"}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700;transition:filter .15s,transform .05s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}.btn.ghost:hover{background:var(--soft);filter:none}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 55%,transparent);font-weight:600}.btn.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent);filter:none}
+.btn.sm{padding:5px 11px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.mute{color:var(--mute);font-size:13px}
+
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.lg-art{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,var(--spruce2),var(--spruce) 62%);color:#e8f6f3;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.lg-art svg.face{position:absolute;right:-130px;top:-130px;width:480px;height:480px;opacity:.14}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--mint);color:var(--spruce);display:grid;place-items:center}
+.lg-art h1{font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;max-width:440px;font-weight:800}
+.lg-art p{margin:0;color:#a9cfd0;max-width:380px;font-size:16px}
+.lg-form{display:flex;align-items:center;justify-content:center;padding:32px}
+.lg-form form{width:min(360px,100%)}
+.lg-form h2{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}.lg-form .sub{margin:0 0 24px;color:var(--mute)}
+.lg-form label{margin-bottom:14px}.lg-form .btn{width:100%;padding:12px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;background:var(--spruce);color:#cfe6e4;display:flex;flex-direction:column;padding:18px 12px;z-index:30}
+aside .brand{color:#fff;padding:2px 8px 18px}
+nav{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:10px;cursor:pointer;color:#b4d2d0;font-weight:600;font-size:14px}
+nav button:hover{background:#ffffff12;color:#fff}
+nav button.on{background:var(--mint);color:var(--spruce)}
+nav .grp{font-size:12px;font-weight:700;color:#6f9a9a;padding:14px 12px 5px}
+.me{display:flex;align-items:center;gap:10px;padding:12px 8px 2px;border-top:1px solid #ffffff1c;margin-top:10px}
+.me .t{flex:1;min-width:0;line-height:1.25}.me b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me small{color:#86b0ae;text-transform:capitalize}
+.me button{background:none;border:0;color:#9cc2c0;cursor:pointer;padding:6px;border-radius:8px}.me button:hover{background:#ffffff14;color:#fff}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:12px;font-weight:800;color:#fff;background:hsl(var(--h) 45% 38%);flex:none}
+.me .av{width:38px;height:38px;font-size:14px}
+.who{display:inline-flex;align-items:center;gap:9px;font-weight:600}
+.mainwrap{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 28px;position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.topbar .crumb{flex:1;font-weight:700;color:var(--mute);font-size:14px}
+.iconbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.iconbtn:hover{background:var(--soft)}
+#menu{display:none}
+.bell .n{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;border-radius:9px;padding:0 5px;min-width:18px;text-align:center}
+#notes{position:fixed;right:24px;top:62px;width:min(380px,92vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #0a2a3033;z-index:40}
+#notes div{padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}#notes div:last-child{border:0}#notes small{display:block;color:var(--mute);margin-top:2px}#notes .un{box-shadow:inset 3px 0 var(--accent)}
+main{padding:6px 28px 48px;max-width:1240px;width:100%}
+h2{margin:6px 0 16px;font-size:26px;letter-spacing:-.025em;font-weight:800}
+h3{margin:28px 0 10px;font-size:16px;letter-spacing:-.01em;font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:100px}
+.chip b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.02em}.chip span{font-size:12px;color:var(--mute);font-weight:600}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:700;background:color-mix(in srgb,var(--soft) 60%,var(--panel))}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+tr:last-child td{border-bottom:0}tr.dim td{color:var(--mute)}
+td.wrap{white-space:normal;min-width:160px}
+.b{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft);color:var(--mute)}
+.b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.s-present,.s-approved{background:#e0f3ea;color:#1c7a50}
+.s-late,.s-pending{background:#fbf0d3;color:#8d6410}
+.s-half-day{background:#fbe6d6;color:#a4501a}
+.s-absent,.s-missed-punch,.s-rejected{background:#fbe2e4;color:#b02f3a}
+.s-on-leave{background:#e1eafb;color:#2c55ad}.s-holiday{background:#ece6f7;color:#654aa8}
+@media (prefers-color-scheme:dark){.s-present,.s-approved{background:#15392b;color:#7ddca9}.s-late,.s-pending{background:#3a2f12;color:#f0c660}.s-half-day{background:#3b2616;color:#f2a56f}.s-absent,.s-missed-punch,.s-rejected{background:#3d1b20;color:#ff98a0}.s-on-leave{background:#162b4a;color:#93b6f5}.s-holiday{background:#2a2142;color:#c3aef5}}
+.warn{background:#fdf0d3;color:#7c5410;padding:11px 14px;border-radius:12px;margin-bottom:16px;font-size:14px;font-weight:600}
+@media (prefers-color-scheme:dark){.warn{background:#3a2f12;color:#f0c660}}
+.dow{display:flex;gap:10px;flex-wrap:wrap}.dow label{flex-direction:row;align-items:center;gap:5px;color:var(--ink);font-weight:500}
+
+/* home */
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;background:radial-gradient(120% 140% at 0% 0%,var(--spruce2),var(--spruce) 65%);color:#e8f6f3;border-radius:22px;padding:30px 34px;margin-bottom:18px;position:relative;overflow:hidden}
+.hello{margin:0 0 2px;color:#9fc9c6;font-weight:600}
+.clock{font-size:clamp(52px,8vw,88px);font-weight:800;letter-spacing:-.045em;line-height:1;color:#fff}
+.clock span{font-size:.38em;color:var(--mint);letter-spacing:0;margin-left:4px;font-weight:700}
+.hdate{margin:8px 0 14px;color:#b9d9d6;font-weight:600}
+.hero .st{margin:0;font-weight:700;color:#fff;font-size:16px}.hero .mute{color:#8fbab7;margin:4px 0 0}
+.punch-btn{width:168px;height:168px;border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:18px;color:var(--spruce);background:var(--mint);box-shadow:0 0 0 10px #7be0c322,0 0 0 22px #7be0c312;transition:transform .15s,box-shadow .15s}
+.punch-btn:hover{transform:scale(1.03);box-shadow:0 0 0 12px #7be0c32e,0 0 0 26px #7be0c316}
+.punch-btn.out{background:var(--amber);box-shadow:0 0 0 10px #f2a33a26,0 0 0 22px #f2a33a14}
+.punch-btn svg.i{width:34px;height:34px;stroke-width:1.9}
+.donebadge{width:168px;height:168px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed #7be0c366;color:var(--mint);font-weight:700;text-align:center;font-size:14px}
+.donebadge svg.i{width:34px;height:34px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.15}.stat span{font-size:12px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
+.stat span::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--k,var(--line))}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.panelhead h3{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .wd{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:2px 0 4px}
+.cal-d{aspect-ratio:1.25;border-radius:11px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;background:var(--soft);border:1.5px solid transparent;min-height:56px}
+.cal-d b{font-size:14px;font-weight:800}.cal-d small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;opacity:.8}
+.cal-d.today{border-color:var(--accent)}
+.cal-pad{display:block}
+.st-present{background:var(--c-present);color:#fff}.st-late{background:var(--c-late);color:#2b1f00}.st-half-day{background:var(--c-half);color:#fff}
+.st-absent,.st-missed-punch{background:var(--c-absent);color:#fff}.st-on-leave{background:var(--c-leave);color:#fff}.st-holiday{background:var(--c-holiday);color:#fff}
+.st-weekly-off{background:transparent;color:var(--mute);border:1.5px dashed var(--line)}
+.st-none,.st-not-in-yet{background:transparent;color:var(--mute);border:1.5px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12px;font-weight:600;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+#cam{position:fixed;inset:0;background:#06141899;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:60}
+#cam .box{background:var(--panel);padding:20px;border-radius:20px;width:min(440px,94vw);text-align:center}
+#cam video{width:100%;border-radius:14px;background:#000;transform:scaleX(-1)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--spruce);color:#fff;padding:11px 18px;border-radius:12px;z-index:70;max-width:92vw;display:none;font-weight:600;box-shadow:0 10px 30px #0004}
+#toast.err{background:var(--danger)}
+@media(max-width:900px){
+ #login{grid-template-columns:1fr}.lg-art{display:none}
+ .shell{grid-template-columns:1fr}
+ aside{position:fixed;left:0;top:0;width:260px;transform:translateX(-102%);transition:transform .2s}
+ body.navopen aside{transform:none;box-shadow:12px 0 40px #0006}
+ #menu{display:grid}
+ .topbar{padding:12px 16px}main{padding:4px 16px 40px}
+ .hero{grid-template-columns:1fr;padding:24px;justify-items:start}
+ .punch-btn,.donebadge{width:132px;height:132px;font-size:16px}
+ #notes{right:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lg-art">
+    <div class="brand"><span class="mark"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Office Attendance</div>
+    <div><h1>Know who is in, without the chasing.</h1><p>Check-ins, leave, overtime and payroll numbers in one place.</p></div>
+    <svg class="face" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="3" fill="#fff"/><path d="M100 100V44M100 100l38 22"/><path d="M100 14v10M100 176v10M14 100h10M176 100h10M39 39l7 7M154 154l7 7M161 39l-7 7M46 154l-7 7"/></svg>
+  </div>
+  <div class="lg-form"><form data-form="login">
+    <h2>Welcome back</h2><p class="sub">Sign in to your account</p>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Sign in</button>
+  </form></div>
+</div>
+
+<div id="app" hidden>
+  <div class="shell">
+    <aside>
+      <div class="brand"><span class="mark"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Attendance</div>
+      <nav id="nav"></nav>
+      <div class="me"><span class="av" id="uav"></span><div class="t"><b id="who"></b><small id="role"></small></div>
+        <button id="logout" aria-label="Log out" title="Log out"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+    </aside>
+    <div class="mainwrap">
+      <div class="topbar">
+        <button class="iconbtn" id="menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="crumb" id="crumb"></div>
+        <button class="iconbtn bell" id="bell" aria-label="Alerts"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="n" id="bellN" hidden></span></button>
+      </div>
+      <div id="notes" hidden></div>
+      <main id="main"></main>
+    </div>
+  </div>
+</div>
+
+<div id="cam" hidden><div class="box">
+  <h3 id="camTitle" style="margin-top:0"></h3>
+  <video id="camVideo" playsinline muted></video>
+  <p class="mute" id="camMsg"></p>
+  <button class="btn ghost" id="camCancel">Cancel</button>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let token = localStorage.getItem('tok'), me = null, tab = 'home', warnDefault = false;
+const S = { month: null, teamDate: '', rmonth: '' };
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401 && path !== '/api/login') { logout(); throw new Error(j.error || 'Session expired'); }
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+let tt; function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', err ? 6000 : 3000); }
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+
+// ---------- formatting ----------
+const fmtT = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', { timeZone: me.tz, hour: '2-digit', minute: '2-digit' }) : '–';
+const fmtD = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'UTC' });
+const hrs = h => h == null ? '–' : `${Math.floor(h)}h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}m`;
+const mins = m => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+const slug = s => String(s).toLowerCase().replace(/[^a-z]+/g, '-');
+const badge = s => s ? `<span class="b s-${slug(s)}">${esc(s)}</span>` : '';
+const chip = (l, v) => `<div class="chip"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+const tbl = (head, rows, empty = 'Nothing here yet.') => rows.length
+  ? `<div class="tw"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+  : `<p class="mute">${empty}</p>`;
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: me.tz });
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const ICON = {
+  home: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  leave: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  reg: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  ot: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
+  team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',
+  appr: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  report: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  emp: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M19 8v6M16 11h6"/>',
+  shifts: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  hol: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  set: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  acct: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+  in: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const hue = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+const avatar = n => `<span class="av" style="--h:${hue(n)}">${esc(initials(n))}</span>`;
+const who = n => `<span class="who">${avatar(n)}${esc(n)}</span>`;
+setInterval(() => {
+  const e = document.querySelector('[data-clock]'); if (!e || !me) return;
+  const p = new Date().toLocaleTimeString('en-GB', { timeZone: me.tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }).split(':');
+  e.innerHTML = `${p[0]}:${p[1]}<span>:${p[2]}</span>`;
+}, 1000);
+
+
+// ---------- face / location ----------
+let faceReady = null;
+function loadFace() {
+  if (faceReady) return faceReady;
+  faceReady = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = '/vendor/face-api/dist/face-api.js';
+    s.onload = async () => {
+      try { const m = '/vendor/face-api/model'; await faceapi.nets.tinyFaceDetector.loadFromUri(m); await faceapi.nets.faceLandmark68Net.loadFromUri(m); await faceapi.nets.faceRecognitionNet.loadFromUri(m); res(); }
+      catch { faceReady = null; rej(new Error('Could not load the face models. Run npm install and restart the server.')); }
+    };
+    s.onerror = () => { faceReady = null; rej(new Error('Could not load face recognition files. Run npm install and restart the server.')); };
+    document.head.appendChild(s);
+  });
+  return faceReady;
+}
+async function scanFace(title, samples = 1) {
+  if (!window.isSecureContext || !navigator.mediaDevices) throw new Error('The camera works only on https or on http://localhost:3000. See the setup notes for other PCs.');
+  const box = $('#cam'), msg = $('#camMsg'), vid = $('#camVideo'); let stream, cancelled = false;
+  box.hidden = false; $('#camTitle').textContent = title; $('#camCancel').onclick = () => { cancelled = true; };
+  try {
+    msg.textContent = 'Loading face models…'; await loadFace();
+    msg.textContent = 'Starting camera…';
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } } });
+    vid.srcObject = stream; await vid.play();
+    msg.textContent = 'Look straight at the camera…';
+    const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }), got = [], t0 = Date.now();
+    while (!cancelled && Date.now() - t0 < 25000 && got.length < samples) {
+      const r = await faceapi.detectSingleFace(vid, opts).withFaceLandmarks().withFaceDescriptor();
+      if (r && r.detection.box.width > vid.videoWidth * 0.2) { got.push(Array.from(r.descriptor)); msg.textContent = `Captured ${got.length} of ${samples}…`; }
+      await new Promise(r => setTimeout(r, 350));
+    }
+    if (cancelled) throw new Error('Cancelled');
+    if (got.length < samples) throw new Error('No clear face found. Move closer and use better light.');
+    return got[0].map((_, i) => got.reduce((s, g) => s + g[i], 0) / got.length);
+  } catch (e) {
+    if (e.name === 'NotAllowedError') throw new Error('Camera permission was blocked. Allow the camera in your browser.');
+    throw e;
+  } finally { if (stream) stream.getTracks().forEach(t => t.stop()); vid.srcObject = null; box.hidden = true; }
+}
+const getPos = () => new Promise((res, rej) => {
+  if (!window.isSecureContext || !navigator.geolocation) return rej(new Error('Location works only on https or on http://localhost:3000.'));
+  navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }), e => rej(new Error(e.code === 1 ? 'Location permission was blocked. Allow location in your browser.' : 'Could not get your location. Try again outdoors or near a window.')), { enableHighAccuracy: true, timeout: 15000 });
+});
+
+// ---------- shell ----------
+const TABS = [['home', 'My Attendance'], ['leave', 'My Leave'], ['reg', 'Regularize'], ['ot', 'Overtime & Comp-off'], 'Team',
+  ['team', 'Team Today', 'm'], ['appr', 'Approvals', 'm'], ['report', 'Reports', 'm'], 'Admin',
+  ['emp', 'Employees', 'a'], ['shifts', 'Shifts', 'a'], ['hol', 'Holidays', 'a'], ['set', 'Settings', 'a'], 'You', ['acct', 'Account']];
+function buildNav() {
+  const ok = t => !t[2] || (t[2] === 'a' ? me.role === 'admin' : me.role !== 'employee');
+  let cap = '', out = '';
+  for (const t of TABS) {
+    if (typeof t === 'string') { cap = t; continue; }
+    if (!ok(t)) continue;
+    if (cap) { out += `<div class="grp">${cap}</div>`; cap = ''; }
+    out += `<button data-tab="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${ic(t[0])}${t[1]}</button>`;
+  }
+  $('#nav').innerHTML = out;
+}
+async function go(t) {
+  tab = t; buildNav(); document.body.classList.remove('navopen'); $('#crumb').textContent = (TABS.find(x => x[0] === t) || [])[1] || '';
+  const el = $('#main'); el.innerHTML = '<p class="mute">Loading…</p>';
+  try { await pages[t](el); } catch (e) { if (me) el.innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+}
+async function boot() {
+  me = await api('/api/me');
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#who').textContent = me.name; $('#role').textContent = me.role; $('#uav').textContent = initials(me.name); $('#uav').style.setProperty('--h', hue(me.name));
+  go('home'); pollNotes();
+}
+function logout() { token = null; me = null; localStorage.removeItem('tok'); $('#app').hidden = true; $('#login').hidden = false; }
+async function pollNotes() {
+  if (!me) return;
+  try { const n = await api('/api/notifications'); $('#bellN').textContent = n.unread; $('#bellN').hidden = !n.unread; window._notes = n.items; } catch {}
+  clearTimeout(window._pn); window._pn = setTimeout(pollNotes, 60000);
+}
+$('#bell').onclick = async () => {
+  const p = $('#notes');
+  if (!p.hidden) { p.hidden = true; return; }
+  await pollNotes();
+  const items = window._notes || [];
+  p.innerHTML = items.length ? items.map(n => `<div class="${n.is_read ? '' : 'un'}">${esc(n.text)}<small>${new Date(n.created_at).toLocaleString('en-GB', { timeZone: me.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></div>`).join('') : '<div>No alerts yet.</div>';
+  p.hidden = false;
+  if (items.some(n => !n.is_read)) { await api('/api/notifications/read', 'POST', {}); $('#bellN').hidden = true; }
+};
+document.addEventListener('click', e => { if (!e.target.closest('#notes,#bell')) $('#notes').hidden = true; });
+$('#logout').onclick = logout;
+$('#menu').onclick = () => document.body.classList.toggle('navopen');
+$('#main').addEventListener('click', () => document.body.classList.remove('navopen'));
+$('#nav').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); };
+
+// ---------- event delegation ----------
+const acts = {}, forms = {}, changes = {};
+document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); guard(forms[f.dataset.form])(Object.fromEntries(new FormData(f)), f); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) guard(acts[b.dataset.act])(b.dataset, b); });
+document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el) guard(changes[el.dataset.chg])(el.value, el); });
+const refresh = () => go(tab);
+
+forms.login = async d => {
+  const r = await api('/api/login', 'POST', d); token = r.token; localStorage.setItem('tok', token); warnDefault = r.warn_default_password; await boot();
+};
+
+// ---------- pages ----------
+const pages = {};
+const noteFor = d => [d.holiday && d.off ? d.holiday : '', d.leave ? d.leave + ' leave' : '', d.worked_off ? 'worked on ' + d.off.toLowerCase() : '', d.auto ? 'auto check-out' : '', d.source && d.source !== 'punch' ? d.source : ''].filter(Boolean).join(' · ');
+
+pages.home = async el => {
+  const [t, a] = await Promise.all([api('/api/my/today'), api('/api/my/attendance' + (S.month ? '?month=' + S.month : ''))]);
+  S.month = a.month; const p = me.policy, s = a.summary;
+  const notes = []; if (p.geo_enabled) notes.push(`Location check is on (within ${p.geo_radius} m of the office).`); if (p.face_required) notes.push('Face check is on.');
+  const insecure = (p.geo_enabled || p.face_required) && !window.isSecureContext;
+  const line = t.state === 'none' ? 'You have not checked in today.'
+    : t.state === 'in' ? `Checked in at ${fmtT(t.rec.in)}.${t.rec.auto ? ` The system closed your day at ${fmtT(t.rec.out)}. Check out now to correct it.` : ''}`
+    : `Checked in ${fmtT(t.rec.in)}, checked out ${fmtT(t.rec.out)} (${hrs((t.rec.out - t.rec.in) / 36e5)}).`;
+  const hr = +new Date().toLocaleString('en-GB', { timeZone: me.tz, hour: '2-digit', hour12: false });
+  const hello = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', ' + me.name.split(' ')[0];
+  const np = new Date().toLocaleTimeString('en-GB', { timeZone: me.tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }).split(':');
+  const action = t.state === 'none' ? `<button class="punch-btn" data-act="punch" data-k="checkin">${ic('in')}Check in</button>`
+    : t.state === 'in' ? `<button class="punch-btn out" data-act="punch" data-k="checkout">${ic('out')}Check out</button>`
+    : `<div class="donebadge">${ic('appr')}Done for today</div>`;
+  const stats = [['Present days', s.present, '--c-present'], ['Late', s.late, '--c-late'], ['Half days', s.half_day, '--c-half'], ['Absent', s.absent, '--c-absent'], ['On leave', s.paid_leave + s.unpaid_leave, '--c-leave'], ['Hours worked', s.hours, '--accent'], ['Paid days', s.paid_days, '--c-present'], ['LOP days', s.lop_days, '--c-absent']];
+  const lead = new Date(a.days[0].date + 'T00:00:00Z').getUTCDay();
+  const quiet = ['Present', 'Late', 'Half Day'];
+  const cal = DOW.map(d => `<div class="wd">${d}</div>`).join('') + '<i class="cal-pad"></i>'.repeat(lead) + a.days.map(d => {
+    const tip = [fmtD(d.date), d.status, d.in ? fmtT(d.in) + '–' + fmtT(d.out) : '', noteFor(d)].filter(Boolean).join(' · ');
+    const sub = d.in ? fmtT(d.in) : (d.status && !quiet.includes(d.status) ? d.status.replace('Weekly Off', 'Off') : '');
+    return `<div class="cal-d st-${slug(d.status || 'none')}${d.date === t.today ? ' today' : ''}" title="${esc(tip)}"><b>${+d.date.slice(8)}</b><small>${esc(sub)}</small></div>`;
+  }).join('');
+  const legend = [['Present', '--c-present'], ['Late', '--c-late'], ['Half day', '--c-half'], ['Absent', '--c-absent'], ['On leave', '--c-leave'], ['Holiday', '--c-holiday'], ['Weekly off', '--c-off']];
+  el.innerHTML = `${warnDefault ? '<div class="warn">You are using the default admin password. Change it in the Account tab.</div>' : ''}
+  <section class="hero"><div>
+    <p class="hello">${esc(hello)}</p>
+    <div class="clock" data-clock>${np[0]}:${np[1]}<span>:${np[2]}</span></div>
+    <p class="hdate">${esc(fmtD(t.today))} · ${esc(me.shift ? me.shift.name + ' shift ' + me.shift.start_time + '–' + me.shift.end_time : '')}</p>
+    <p class="st">${esc(line)}</p>${notes.length ? `<p class="mute">${esc(notes.join(' '))}</p>` : ''}
+  </div>${action}</section>
+  ${insecure ? '<p class="warn">Camera and location are blocked on plain http addresses. Open the app at http://localhost:3000 or over https.</p>' : ''}
+  <div class="stats">${stats.map(x => `<div class="stat" style="--k:var(${x[2]})"><b>${esc(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div>
+  <div class="card"><div class="panelhead"><h3>Month at a glance</h3><input type="month" value="${a.month}" data-chg="month" aria-label="Month"></div>
+    <div class="cal">${cal}</div>
+    <div class="legend">${legend.map(l => `<span><i style="background:var(${l[1]})"></i>${l[0]}</span>`).join('')}</div>
+    <p class="mute" style="margin:12px 0 0">Totals count days up to yesterday. Late deduction this month: ${s.late_deduction} day(s).</p></div>
+  <h3>Daily details</h3>
+  ${tbl(['Date', 'Status', 'In', 'Out', 'Hours', 'Overtime', 'Note'], a.days.map(d => `<tr class="${d.status ? '' : 'dim'}"><td>${fmtD(d.date)}</td><td>${badge(d.status)}</td><td>${fmtT(d.in)}</td><td>${fmtT(d.out)}</td><td>${hrs(d.hours)}</td><td>${d.ot ? mins(d.ot) : '–'}</td><td class="wrap">${esc(noteFor(d))}</td></tr>`))}`;
+};
+changes.month = v => { if (v) { S.month = v; refresh(); } };
+acts.punch = async d => {
+  const body = {};
+  if (me.policy.geo_enabled) { toast('Getting your location…'); Object.assign(body, await getPos()); }
+  if (me.policy.face_required) body.descriptor = await scanFace(d.k === 'checkin' ? 'Check in: verify your face' : 'Check out: verify your face');
+  await api('/api/' + d.k, 'POST', body); toast(d.k === 'checkin' ? 'Checked in' : 'Checked out'); refresh();
+};
+
+pages.leave = async el => {
+  const [bal, list] = await Promise.all([api('/api/leave/balance'), api('/api/leave/my')]);
+  el.innerHTML = `<h2>My Leave</h2>
+  <div class="chips">${['Casual', 'Sick', 'Earned', 'Comp-off'].map(t => chip(`${t} left`, `${bal[t].left} / ${bal[t].quota}`)).join('')}${chip('Unpaid taken', bal.Unpaid.used)}</div>
+  <form class="card row" data-form="leave">
+    <label>Type<select name="type">${['Casual', 'Sick', 'Earned', 'Comp-off', 'Unpaid'].map(t => `<option>${t}</option>`).join('')}</select></label>
+    <label>From<input type="date" name="from_date" required></label><label>To<input type="date" name="to_date" required></label>
+    <label style="flex:1;min-width:180px">Reason<input name="reason" maxlength="300"></label><button class="btn">Apply</button></form>
+  <p class="mute">Holidays and weekly offs are not counted as leave days.</p>
+  ${tbl(['Type', 'From', 'To', 'Days', 'Reason', 'Status', ''], list.map(l => `<tr><td>${esc(l.type)}</td><td>${fmtD(l.from_date)}</td><td>${fmtD(l.to_date)}</td><td>${l.days}</td><td class="wrap">${esc(l.reason)}</td><td>${badge(l.status)}</td><td>${['pending', 'approved'].includes(l.status) ? `<button class="btn ghost sm" data-act="cancelLeave" data-id="${l.id}">Cancel</button>` : ''}</td></tr>`))}`;
+};
+forms.leave = async d => { const r = await api('/api/leave', 'POST', d); toast(`Applied for ${r.days} day(s)`); if (r.warning) setTimeout(() => toast(r.warning), 3200); refresh(); };
+acts.cancelLeave = async d => { if (confirm('Cancel this leave request?')) { await api(`/api/leave/${d.id}/cancel`, 'POST', {}); refresh(); } };
+
+pages.reg = async el => {
+  const list = await api('/api/regularize/my');
+  el.innerHTML = `<h2>Attendance Regularization</h2>
+  <p class="mute">Forgot to punch or punched the wrong time? Send a correction for approval. Limit: ${me.reg_limit} requests per month.</p>
+  <form class="card row" data-form="reg">
+    <label>Date<input type="date" name="date" max="${today()}" required></label><label>Check-in<input type="time" name="check_in" required></label>
+    <label>Check-out<input type="time" name="check_out"></label><label style="flex:1;min-width:180px">Reason<input name="reason" maxlength="300" required></label><button class="btn">Send</button></form>
+  ${tbl(['Date', 'In', 'Out', 'Reason', 'Status'], list.map(r => `<tr><td>${fmtD(r.date)}</td><td>${r.in_time}</td><td>${r.out_time || '–'}</td><td class="wrap">${esc(r.reason)}</td><td>${badge(r.status)}</td></tr>`))}`;
+};
+forms.reg = async d => { await api('/api/regularize', 'POST', d); toast('Request sent'); refresh(); };
+
+pages.ot = async el => {
+  const r = await api('/api/overtime/my');
+  el.innerHTML = `<h2>Overtime &amp; Comp-off</h2>
+  <p class="mute">Overtime is raised automatically when you check out after your shift end. Working on a holiday or weekly off earns comp-off. Both need approval.</p>
+  <h3>Overtime</h3>${tbl(['Date', 'Overtime', 'Status'], r.overtime.map(o => `<tr><td>${fmtD(o.date)}</td><td>${mins(o.minutes)}</td><td>${badge(o.status)}</td></tr>`))}
+  <h3>Comp-off</h3>${tbl(['Worked on', 'Days', 'Use before', 'Status'], r.compoff.map(o => `<tr><td>${fmtD(o.date)}</td><td>${o.days}</td><td>${fmtD(o.expires)}</td><td>${badge(o.status)}</td></tr>`))}`;
+};
+
+pages.team = async el => {
+  const d = await api('/api/team?date=' + S.teamDate); S.teamDate = d.date;
+  const cnt = {}; d.rows.forEach(r => cnt[r.status || '–'] = (cnt[r.status || '–'] || 0) + 1);
+  el.innerHTML = `<h2>Team Today</h2><div class="row" style="margin-bottom:12px"><label>Date<input type="date" value="${d.date}" data-chg="teamDate"></label></div>
+  <div class="chips">${Object.entries(cnt).map(([k, v]) => chip(k, v)).join('')}</div>
+  ${tbl(['Employee', 'Department', 'Shift', 'Status', 'In', 'Out', 'Hours', 'Note'], d.rows.map(r => `<tr><td>${who(r.name)}</td><td>${esc(r.department)}</td><td>${esc(r.shift)}</td><td>${badge(r.status)}</td><td>${fmtT(r.in)}</td><td>${fmtT(r.out)}</td><td>${hrs(r.hours)}</td><td class="wrap">${esc(noteFor(r))}</td></tr>`))}
+  ${me.role === 'admin' ? `<h3>HR manual entry for ${fmtD(d.date)}</h3><form class="card row" data-form="manual">
+    <input type="hidden" name="date" value="${d.date}"><label>Employee<select name="user_id">${d.rows.map(r => `<option value="${r.user_id}">${esc(r.name)}</option>`).join('')}</select></label>
+    <label>Check-in<input type="time" name="check_in" required></label><label>Check-out<input type="time" name="check_out"></label>
+    <label style="flex:1;min-width:160px">Note<input name="note"></label><button class="btn">Save entry</button></form>` : ''}`;
+};
+changes.teamDate = v => { S.teamDate = v; refresh(); };
+forms.manual = async d => { await api('/api/attendance/manual', 'POST', d); toast('Saved'); refresh(); };
+
+pages.appr = async el => {
+  const a = await api('/api/approvals');
+  const btns = (t, id) => `<button class="btn sm" data-act="decide" data-t="${t}" data-id="${id}" data-a="1">Approve</button> <button class="btn danger sm" data-act="decide" data-t="${t}" data-id="${id}" data-a="0">Reject</button>`;
+  el.innerHTML = `<h2>Approvals</h2>
+  <h3>Leave</h3>${tbl(['Employee', 'Type', 'From', 'To', 'Days', 'Reason', ''], a.leave.map(r => `<tr><td>${who(r.name)}</td><td>${esc(r.type)}</td><td>${fmtD(r.from_date)}</td><td>${fmtD(r.to_date)}</td><td>${r.days}</td><td class="wrap">${esc(r.reason)}</td><td>${btns('leave', r.id)}</td></tr>`), 'No pending leave.')}
+  <h3>Regularization</h3>${tbl(['Employee', 'Date', 'In', 'Out', 'Reason', ''], a.regularize.map(r => `<tr><td>${who(r.name)}</td><td>${fmtD(r.date)}</td><td>${r.in_time}</td><td>${r.out_time || '–'}</td><td class="wrap">${esc(r.reason)}</td><td>${btns('regularize', r.id)}</td></tr>`), 'No pending corrections.')}
+  <h3>Overtime</h3>${tbl(['Employee', 'Date', 'Overtime', ''], a.overtime.map(r => `<tr><td>${who(r.name)}</td><td>${fmtD(r.date)}</td><td>${mins(r.minutes)}</td><td>${btns('overtime', r.id)}</td></tr>`), 'No pending overtime.')}
+  <h3>Comp-off</h3>${tbl(['Employee', 'Worked on', 'Days', ''], a.compoff.map(r => `<tr><td>${who(r.name)}</td><td>${fmtD(r.date)}</td><td>${r.days}</td><td>${btns('compoff', r.id)}</td></tr>`), 'No pending comp-off.')}`;
+};
+acts.decide = async d => { await api(`/api/approvals/${d.t}/${d.id}`, 'POST', { approve: d.a === '1' }); toast(d.a === '1' ? 'Approved' : 'Rejected'); refresh(); };
+
+pages.report = async el => {
+  const r = await api('/api/report?month=' + S.rmonth); S.rmonth = r.month;
+  el.innerHTML = `<h2>Monthly Report &amp; Payroll</h2>
+  <div class="row" style="margin-bottom:12px"><label>Month<input type="month" value="${r.month}" data-chg="rmonth"></label>
+    <button class="btn" data-act="csv">Download payroll CSV</button>
+    ${me.role === 'admin' ? `<button class="btn ghost" data-act="lock" data-m="${r.month}" data-a="${r.locked ? 'unlock' : 'lock'}">${r.locked ? 'Unlock month' : 'Lock month'}</button>` : ''}
+    ${r.locked ? '<span class="b s-approved">Locked</span>' : ''}</div>
+  <p class="mute">Counts run up to yesterday. Locking a month stops any further edits, leave or approvals for its dates. Do it after you check the numbers.</p>
+  ${tbl(['Employee', 'Dept', 'Present', 'Late', 'Half', 'Absent', 'Missed', 'Paid leave', 'Unpaid leave', 'Holidays', 'Week offs', 'Hours', 'OT h', 'Comp-off', 'Late ded.', 'Paid days', 'LOP days'],
+    r.rows.map(x => `<tr><td>${who(x.name)}</td><td>${esc(x.department)}</td><td>${x.present}</td><td>${x.late}</td><td>${x.half_day}</td><td>${x.absent}</td><td>${x.missed_punch}</td><td>${x.paid_leave}</td><td>${x.unpaid_leave}</td><td>${x.holidays}</td><td>${x.weekly_offs}</td><td>${x.hours}</td><td>${x.ot_hours}</td><td>${x.compoff_earned}</td><td>${x.late_deduction}</td><td><b>${x.paid_days}</b></td><td><b>${x.lop_days}</b></td></tr>`))}`;
+};
+changes.rmonth = v => { if (v) { S.rmonth = v; refresh(); } };
+acts.csv = async () => {
+  const r = await fetch('/api/report.csv?month=' + S.rmonth, { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) throw new Error('Download failed');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `payroll-${S.rmonth}.csv`; a.click(); URL.revokeObjectURL(a.href);
+};
+acts.lock = async d => { await api(`/api/locks/${d.m}/${d.a}`, 'POST', {}); toast(d.a === 'lock' ? 'Month locked' : 'Month unlocked'); refresh(); };
+
+pages.emp = async el => {
+  const [users, shifts] = await Promise.all([api('/api/users'), api('/api/shifts')]);
+  const mgrs = users.filter(u => u.active && u.role !== 'employee');
+  const sel = (f, id, cur, opts) => `<select data-chg="user" data-id="${id}" data-f="${f}">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(cur ?? '') ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  el.innerHTML = `<h2>Employees</h2>
+  <form class="card row" data-form="addUser">
+    <label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Password<input name="password" minlength="6" required></label>
+    <label>Role<select name="role"><option>employee</option><option>manager</option><option>admin</option></select></label><label>Department<input name="department"></label>
+    <label>Shift<select name="shift_id">${shifts.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+    <label>Manager<select name="manager_id"><option value="">None</option>${mgrs.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>
+    <button class="btn">Add employee</button></form>
+  ${tbl(['Name', 'Role', 'Department', 'Shift', 'Manager', 'Face', 'Status', 'Actions'], users.map(u => `<tr class="${u.active ? '' : 'dim'}">
+    <td>${who(u.name)}<div class="mute">${esc(u.email)}</div></td>
+    <td>${sel('role', u.id, u.role, [['employee', 'employee'], ['manager', 'manager'], ['admin', 'admin']])}</td>
+    <td><input value="${esc(u.department)}" data-chg="user" data-id="${u.id}" data-f="department" size="10"></td>
+    <td>${sel('shift_id', u.id, u.shift_id, shifts.map(s => [s.id, s.name]))}</td>
+    <td>${sel('manager_id', u.id, u.manager_id, [['', 'None'], ...mgrs.filter(m => m.id !== u.id).map(m => [m.id, m.name])])}</td>
+    <td>${u.face_enrolled ? badge('Approved').replace('Approved', 'Enrolled') : '<span class="mute">Not enrolled</span>'}</td>
+    <td>${u.active ? 'Active' : 'Inactive'}</td>
+    <td class="wrap" style="min-width:280px"><button class="btn ghost sm" data-act="resetPw" data-id="${u.id}" data-n="${esc(u.name)}">Reset password</button>
+      <button class="btn ghost sm" data-act="enroll" data-id="${u.id}" data-n="${esc(u.name)}">${u.face_enrolled ? 'Re-enroll face' : 'Enroll face'}</button>
+      ${u.face_enrolled ? `<button class="btn ghost sm" data-act="rmFace" data-id="${u.id}">Remove face</button>` : ''}
+      ${u.id !== me.id ? `<button class="btn ${u.active ? 'danger' : 'ghost'} sm" data-act="toggleUser" data-id="${u.id}" data-a="${u.active ? 0 : 1}">${u.active ? 'Deactivate' : 'Activate'}</button>` : ''}</td></tr>`))}`;
+};
+forms.addUser = async d => { await api('/api/users', 'POST', d); toast('Employee added'); refresh(); };
+changes.user = async (v, el) => { await api('/api/users/' + el.dataset.id, 'PUT', { [el.dataset.f]: v }); toast('Saved'); if (el.dataset.f !== 'department') refresh(); };
+acts.resetPw = async d => { const p = prompt(`New password for ${d.n} (at least 6 characters)`); if (p) { await api(`/api/users/${d.id}/password`, 'POST', { password: p }); toast('Password changed'); } };
+acts.toggleUser = async d => { if (d.a === '1' || confirm('Deactivate this employee? They will not be able to log in.')) { await api('/api/users/' + d.id, 'PUT', { active: d.a === '1' }); refresh(); } };
+acts.enroll = async d => { const desc = await scanFace('Enroll face: ' + d.n, 3); await api(`/api/users/${d.id}/face`, 'POST', { descriptor: desc }); toast('Face enrolled'); refresh(); };
+acts.rmFace = async d => { if (confirm('Remove the stored face data?')) { await api(`/api/users/${d.id}/face`, 'DELETE'); refresh(); } };
+
+const shiftCard = s => {
+  const offs = (s.weekly_offs || '').split(','), alts = (s.alt_sat || '').split(',');
+  return `<form class="card" data-form="shift"><input type="hidden" name="id" value="${s.id || ''}">
+  <div class="row"><label>Name<input name="name" value="${esc(s.name)}" required size="12"></label><label>Start<input type="time" name="start_time" value="${s.start_time}" required></label>
+    <label>End<input type="time" name="end_time" value="${s.end_time}" required></label><label>Grace (min)<input type="number" name="grace_min" value="${s.grace_min}" min="0" max="120" style="width:80px"></label>
+    <label>Half-day under (h)<input type="number" step="0.5" name="half_hours" value="${s.half_hours}" style="width:90px"></label><label>Full day (h)<input type="number" step="0.5" name="full_hours" value="${s.full_hours}" style="width:90px"></label></div>
+  <div class="row" style="margin-top:10px"><label>Weekly off<span class="dow">${DOW.map((n, i) => `<label><input type="checkbox" name="off${i}" ${offs.includes(String(i)) ? 'checked' : ''}>${n}</label>`).join('')}</span></label>
+    <label>Saturdays off<span class="dow">${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" name="alt${n}" ${alts.includes(String(n)) ? 'checked' : ''}>${n}${['st', 'nd', 'rd', 'th', 'th'][n - 1]}</label>`).join('')}</span></label>
+    <button class="btn">${s.id ? 'Save' : 'Add shift'}</button>${s.id ? `<button type="button" class="btn danger" data-act="delShift" data-id="${s.id}">Delete</button>` : ''}</div></form>`;
+};
+pages.shifts = async el => {
+  const shifts = await api('/api/shifts');
+  el.innerHTML = `<h2>Shifts</h2><p class="mute">Each employee is assigned one shift (Employees tab). Start time, grace period, weekly offs and alternate Saturdays come from the shift. A night shift may end after midnight (for example 22:00 to 06:00).</p>
+  ${shifts.map(shiftCard).join('')}<h3>Add a shift</h3>${shiftCard({ name: '', start_time: '09:00', end_time: '18:00', grace_min: 15, half_hours: 4, full_hours: 8, weekly_offs: '0', alt_sat: '' })}`;
+};
+forms.shift = async d => {
+  const body = { name: d.name, start_time: d.start_time, end_time: d.end_time, grace_min: d.grace_min, half_hours: d.half_hours, full_hours: d.full_hours,
+    weekly_offs: DOW.map((_, i) => d['off' + i] ? i : '').filter(x => x !== '').join(','), alt_sat: [1, 2, 3, 4, 5].filter(n => d['alt' + n]).join(',') };
+  await api(d.id ? '/api/shifts/' + d.id : '/api/shifts', d.id ? 'PUT' : 'POST', body); toast('Saved'); refresh();
+};
+acts.delShift = async d => { if (confirm('Delete this shift?')) { await api('/api/shifts/' + d.id, 'DELETE'); refresh(); } };
+
+pages.hol = async el => {
+  const list = await api('/api/holidays');
+  el.innerHTML = `<h2>Holidays</h2><form class="card row" data-form="hol"><label>Date<input type="date" name="date" required></label><label style="flex:1;min-width:180px">Name<input name="name" required></label><button class="btn">Add holiday</button></form>
+  ${tbl(['Date', 'Name', ''], list.map(h => `<tr><td>${fmtD(h.date)} ${h.date.slice(0, 4)}</td><td>${esc(h.name)}</td><td><button class="btn danger sm" data-act="delHol" data-id="${h.id}">Delete</button></td></tr>`))}`;
+};
+forms.hol = async d => { await api('/api/holidays', 'POST', d); refresh(); };
+acts.delHol = async d => { await api('/api/holidays/' + d.id, 'DELETE'); refresh(); };
+
+pages.set = async el => {
+  const [s, log] = await Promise.all([api('/api/settings'), api('/api/audit')]);
+  const num = (k, l, extra = '') => `<label>${l}<input name="${k}" value="${esc(s[k])}" ${extra}></label>`;
+  el.innerHTML = `<h2>Settings</h2><form data-form="settings">
+  <div class="card"><h3 style="margin-top:0">Geo-fencing</h3><div class="row">
+    <label class="dow"><input type="checkbox" name="geo_enabled" ${s.geo_enabled === '1' ? 'checked' : ''}> Require employees to be at the office to punch</label>
+    ${num('office_lat', 'Office latitude')}${num('office_lng', 'Office longitude')}${num('geo_radius', 'Radius (metres)', 'type="number" min="20" max="5000"')}
+    <button type="button" class="btn ghost" data-act="useLoc">Use my current location</button></div>
+    <p class="mute">Tip: open this page on a device that is at the office, then press the button.</p></div>
+  <div class="card"><h3 style="margin-top:0">Face recognition</h3><div class="row">
+    <label class="dow"><input type="checkbox" name="face_required" ${s.face_required === '1' ? 'checked' : ''}> Require a face match to check in and out</label>
+    ${num('face_threshold', 'Match strictness (0.3 strict to 0.7 loose)', 'type="number" step="0.05" min="0.3" max="0.7"')}</div>
+    <p class="mute">Enroll every employee's face first (Employees tab or their Account tab). Anyone not enrolled cannot punch while this is on.</p></div>
+  <div class="card"><h3 style="margin-top:0">Policies</h3><div class="row">
+    ${num('late_marks_per_half', 'Late marks that equal a half-day deduction (0 = off)', 'type="number" min="0"')}
+    ${num('ot_min', 'Minimum overtime to raise a request (min)', 'type="number" min="0"')}
+    ${num('compoff_expiry_days', 'Comp-off expires after (days)', 'type="number" min="1"')}
+    ${num('reg_limit', 'Regularization requests per month', 'type="number" min="0"')}
+    ${num('auto_out_grace_min', 'Auto check-out after shift end + (min)', 'type="number" min="0"')}</div></div>
+  <button class="btn">Save settings</button></form>
+  <h3>Audit log (latest 100)</h3>${tbl(['When', 'Who', 'Action', 'Detail'], log.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB', { timeZone: me.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(l.name)}</td><td>${esc(l.action)}</td><td class="wrap">${esc(l.detail)}</td></tr>`))}`;
+};
+forms.settings = async (d, f) => {
+  const body = { ...d, geo_enabled: d.geo_enabled ? '1' : '0', face_required: d.face_required ? '1' : '0' };
+  if (body.geo_enabled === '1' && (!body.office_lat || !body.office_lng)) throw new Error('Set the office latitude and longitude first');
+  await api('/api/settings', 'PUT', body); me = await api('/api/me'); toast('Settings saved');
+};
+acts.useLoc = async () => { const p = await getPos(); document.querySelector('[name=office_lat]').value = p.lat.toFixed(6); document.querySelector('[name=office_lng]').value = p.lng.toFixed(6); toast('Location filled. Press Save settings.'); };
+
+pages.acct = async el => {
+  el.innerHTML = `<h2>Account</h2><div class="card"><b>${esc(me.name)}</b><div class="mute">${esc(me.email)} · ${esc(me.role)}</div></div>
+  <h3>Change password</h3><form class="card row" data-form="pw"><label>Current<input type="password" name="current" required></label><label>New (6+ chars)<input type="password" name="password" minlength="6" required></label><button class="btn">Change</button></form>
+  <h3>Face recognition</h3><div class="card">${me.face_enrolled ? 'Your face is enrolled. Only HR can re-enroll it.' : `<p style="margin-top:0">Your face is not enrolled yet.</p><button class="btn" data-act="selfEnroll">Enroll my face</button>`}</div>`;
+};
+forms.pw = async (d, f) => { await api('/api/me/password', 'POST', d); warnDefault = false; f.reset(); toast('Password changed'); };
+acts.selfEnroll = async () => { const desc = await scanFace('Enroll your face', 3); await api(`/api/users/${me.id}/face`, 'POST', { descriptor: desc }); me = await api('/api/me'); toast('Face enrolled'); refresh(); };
+
+if (token) boot().catch(() => logout());
+</script>
+</body>
+</html>

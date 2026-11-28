@@ -1,0 +1,19 @@
+{
+  "name": "attendance-system",
+  "version": "2.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "@vladmandic/face-api": "1.7.13",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "description": "Self-hosted office attendance, leave and payroll-prep system",
+  "private": true
+}
